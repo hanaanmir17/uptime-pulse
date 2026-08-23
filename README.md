@@ -1,5 +1,7 @@
 # Uptime Pulse
 
+[![Portfolio Projects](https://img.shields.io/badge/Portfolio-Projects-2088FF?style=flat-square&logo=github&logoColor=white)](https://github.com/users/hanaanmir17/projects/2)
+
 A lightweight uptime monitoring and incident tracking dashboard, built end-to-end
 in TypeScript with Next.js and Prisma. It periodically probes a configurable list
 of HTTP(S) endpoints, tracks status/latency/SSL history in SQLite, automatically
