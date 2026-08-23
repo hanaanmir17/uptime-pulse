@@ -1,0 +1,79 @@
+// Prisma schema for Uptime Pulse.
+//
+// Author: Hanaan Mir
+//
+// Three models back the whole application:
+//   - Monitor: a single HTTP(S) endpoint the user wants tracked.
+//   - CheckResult: one point-in-time probe of a Monitor (status, latency, etc).
+//   - Incident: a derived up->down->up window, opened/closed by the
+//     incident state machine in lib/incidents.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum MonitorStatus {
+  UP
+  DOWN
+  DEGRADED
+  UNKNOWN
+}
+
+enum CheckOutcome {
+  SUCCESS
+  TIMEOUT
+  DNS_ERROR
+  CONNECTION_REFUSED
+  TLS_ERROR
+  NON_2XX
+  UNKNOWN_ERROR
+}
+
+model Monitor {
+  id              String   @id @default(cuid())
+  name            String
+  url             String
+  intervalSeconds Int      @default(60)
+  sslCheckEnabled Boolean  @default(true)
+  sslWarnDays     Int      @default(14)
+  slaTargetPct    Float    @default(99.9)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  checkResults CheckResult[]
+  incidents    Incident[]
+}
+
+model CheckResult {
+  id             String       @id @default(cuid())
+  monitorId      String
+  monitor        Monitor      @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  timestamp      DateTime     @default(now())
+  outcome        CheckOutcome
+  isUp           Boolean
+  httpStatus     Int?
+  latencyMs      Int?
+  errorMessage   String?
+  sslValidUntil  DateTime?
+  sslDaysLeft    Int?
+  sslIssuer      String?
+
+  @@index([monitorId, timestamp])
+}
+
+model Incident {
+  id          String    @id @default(cuid())
+  monitorId   String
+  monitor     Monitor   @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  startedAt   DateTime
+  resolvedAt  DateTime?
+  durationSec Int?
+  cause       String?
+
+  @@index([monitorId, startedAt])
+}
