@@ -1,6 +1,7 @@
 # Uptime Pulse
 
 [![Portfolio Projects](https://img.shields.io/badge/Portfolio-Projects-2088FF?style=flat-square&logo=github&logoColor=white)](https://github.com/users/hanaanmir17/projects/2)
+[![CI](https://github.com/hanaanmir17/uptime-pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/hanaanmir17/uptime-pulse/actions/workflows/ci.yml)
 
 A lightweight uptime monitoring and incident tracking dashboard, built end-to-end
 in TypeScript with Next.js and Prisma. It periodically probes a configurable list
