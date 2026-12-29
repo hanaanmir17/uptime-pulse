@@ -30,6 +30,18 @@ export interface RunCheckOptions {
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 
+/** OpenSSL/Node codes for a certificate that could not be trusted. */
+const CERT_ERROR_CODES = new Set([
+  "CERT_HAS_EXPIRED",
+  "CERT_NOT_YET_VALID",
+  "CERT_REVOKED",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+]);
+
 /**
  * Classifies a caught fetch error into one of our CheckOutcome buckets.
  * Node's undici (which backs global fetch) surfaces DNS failures,
@@ -55,13 +67,7 @@ function classifyError(err: unknown, timedOut: boolean): { outcome: CheckOutcome
     if (code === "ECONNREFUSED") {
       return { outcome: "connection_refused", message: "Connection refused" };
     }
-    if (
-      code === "CERT_HAS_EXPIRED" ||
-      code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE" ||
-      code === "DEPTH_ZERO_SELF_SIGNED_CERT" ||
-      code === "ERR_TLS_CERT_ALTNAME_INVALID" ||
-      (code && code.startsWith("ERR_TLS"))
-    ) {
+    if (code && (CERT_ERROR_CODES.has(code) || code.startsWith("ERR_TLS"))) {
       return { outcome: "tls_error", message: `TLS handshake failed (${code})` };
     }
     return { outcome: "unknown_error", message: err.message };
