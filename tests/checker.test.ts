@@ -106,6 +106,21 @@ describe("runCheck - classification", () => {
     expect(result.isUp).toBe(false);
   });
 
+  it.each([
+    "SELF_SIGNED_CERT_IN_CHAIN",
+    "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+    "UNABLE_TO_GET_ISSUER_CERT",
+    "CERT_NOT_YET_VALID",
+    "CERT_REVOKED",
+  ])("classifies %s as tls_error", async (code) => {
+    mockFetchOnce(async () => {
+      throw Object.assign(new Error("fetch failed"), { cause: { code } });
+    });
+    const result = await runCheck("https://bad-cert.example");
+    expect(result.outcome).toBe("tls_error");
+    expect(result.errorMessage).toContain(code);
+  });
+
   it("falls back to unknown_error for an unrecognized failure", async () => {
     mockFetchOnce(async () => {
       throw new Error("something unexpected happened");
